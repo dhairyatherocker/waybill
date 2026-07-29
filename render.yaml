@@ -1,0 +1,25 @@
+# Render Blueprint — deploys both the FastAPI backend and the React
+# frontend from this one repo. Render's blueprint schema can change
+# between versions; if `render.yaml` doesn't parse cleanly, just create
+# the two services manually in the dashboard using the settings below
+# (see README.md → "Deploying" for the manual steps).
+
+services:
+  - type: web
+    name: waybill-api
+    env: python
+    plan: free
+    rootDir: backend
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "uvicorn main:app --host 0.0.0.0 --port $PORT"
+
+  - type: web
+    name: waybill-frontend
+    env: static
+    plan: free
+    rootDir: frontend
+    buildCommand: "npm install && npm run build"
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://waybill-api.onrender.com
